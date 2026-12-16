@@ -13,14 +13,18 @@ jobs:
       WRANGLER_SEND_METRICS: 'false'
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
           cache: npm
-      - run: npm run check:public
+      - run: npm run check:public -- --ci
       - run: npm ci
       - run: npm run example
       - run: npm test
+      - run: npm run test:docker
       - run: npm run test:runtime
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser

@@ -3,7 +3,9 @@ description: Suggest a change to AgentFerry or setup process.
 body:
   - type: markdown
     attributes:
-      value: Use fictional data. Omit tokens, real IDs and private messages.
+      value: |
+        Use fictional data. Omit tokens, real IDs and private messages.
+        For sensitive reports, follow the [security policy](https://github.com/noguun/AgentFerry/security).
   - type: textarea
     id: goal
     attributes:

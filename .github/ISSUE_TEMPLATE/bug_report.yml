@@ -5,7 +5,7 @@ body:
     attributes:
       value: |
         Use fictional data. Omit tokens, real IDs, private messages and configuration files.
-        For sensitive issues, follow SECURITY.md.
+        For sensitive reports, follow the [security policy](https://github.com/noguun/AgentFerry/security).
   - type: input
     id: environment
     attributes:

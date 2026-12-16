@@ -3,6 +3,7 @@ import {isUtf8} from 'node:buffer';
 import {execFileSync} from 'node:child_process';
 import {existsSync,readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
+import {ciRange,maintainer,publicIdentity,publicTrailers} from './public-identity.mjs';
 
 const rules = [
   ['credential', /(?:gh[pousr]_|github_pat_|sk-(?:proj-)?|whsec_)[\w/+=-]{20,}|(?:AKIA|ASIA)[A-Z0-9]{16}\b|-----BEGIN [A-Z ]*PRIVATE KEY-----|[\w-]{23,28}\.[\w-]{6}\.[\w-]{27,}/],
@@ -53,8 +54,7 @@ export function inspect(path,bytes,deny=[]) {
 function git(...args) {
   return execFileSync('git',args,{maxBuffer:32*1024*1024,stdio:['ignore','pipe','ignore']});
 }
-function check() {
-  const deny=existsSync('.public-deny')?readFileSync('.public-deny','utf8').split(/\r?\n/).map(v=>v.trim()).filter(Boolean):[];
+function checkIndex(deny) {
   const entries=git('ls-files','--stage','-z').toString().split('\0').filter(Boolean);
   if(!entries.length) throw new Error();
   let failures=0;
@@ -67,22 +67,73 @@ function check() {
       console.error('Review indexed file #'+(index+1)+' ('+reason+').');
     }
   }
-  if(process.argv.includes('--release')) {
-    const name=git('config','--local','user.name').toString().trim();
-    const email=git('config','--local','user.email').toString().trim();
-    const identities=git('log','-1','--format=%an <%ae>%n%cn <%ce>').toString().trim().split('\n');
-    if(!name || !/^(?:\d+\+)?[a-z0-9-]+@users\.noreply\.github\.com$/i.test(email) ||
-        identities.some(value=>value!==name+' <'+email+'>') ||
-        inspect('commit',git('log','-1','--format=%B'),deny) || git('status','--porcelain').length) {
-      failures++;
-      console.error('Review release identity, commit message and working tree.');
+  if(failures) return false;
+  console.log('Checked '+entries.length+' indexed files.');
+  return true;
+}
+
+const zero = '0'.repeat(40);
+function checkCommits({base,head,ownerOnly,release=false},deny) {
+  if(![base,head].every(sha=>/^[a-f0-9]{40}$/.test(sha))) throw new Error();
+  const range = base===zero ? head : base+'..'+head;
+  // Lowercase %an/%cn report the original identity even with a .mailmap.
+  const log=git('--no-replace-objects','log','--no-show-signature','-z',
+    '--format=%an <%ae>%x00%cn <%ce>%x00%B',range,'--').toString();
+  if(!log) return true;
+  const fields=log.slice(0,-1).split('\0');
+  if(fields.length%3) throw new Error();
+  for(let i=0;i<fields.length;i+=3) {
+    const [author,committer,message]=fields.slice(i,i+3);
+    const requireOwner=ownerOnly || (release && i===0);
+    if(!publicIdentity(author,requireOwner) || !publicIdentity(committer,requireOwner) ||
+       !publicTrailers(message) || inspect('commit',Buffer.from(fields.slice(i,i+3).join('\n')),deny)) {
+      console.error('Review commit #'+(i/3+1)+' (newest first). Check author, committer, message and credits.');
+      return false;
     }
   }
-  if(failures) return 1;
-  console.log('Checked '+entries.length+' indexed files.');
-  return 0;
+  console.log('Checked '+fields.length/3+' commits.');
+  return true;
+}
+
+function check() {
+  const deny=existsSync('.public-deny')?readFileSync('.public-deny','utf8').split(/\r?\n/).map(v=>v.trim()).filter(Boolean):[];
+  const [mode,file]=process.argv.slice(2);
+  if(mode==='--pre-push') {
+    for(const line of readFileSync(0,'utf8').split('\n').filter(Boolean)) {
+      const [,head,,base]=line.split(' ');
+      if(head!==zero && !checkCommits({base,head,ownerOnly:true},deny)) return false;
+    }
+    return true;
+  }
+  if(!checkIndex(deny)) return false;
+  if(!mode) return true;
+  if(mode==='--ci') {
+    const event=JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH,'utf8'));
+    return checkCommits(ciRange(event),deny);
+  }
+  if(mode!=='--release' && mode!=='--commit-msg') throw new Error();
+  for(const variable of ['GIT_AUTHOR_IDENT','GIT_COMMITTER_IDENT']) {
+    if(!git('var',variable).toString().startsWith(maintainer+' ')) {
+      console.error('Check the maintainer name and GitHub noreply address for '+variable+'.');
+      return false;
+    }
+  }
+  if(mode==='--commit-msg') {
+    const message=readFileSync(file);
+    if(!inspect('commit',message,deny) && publicTrailers(message.toString())) return true;
+    console.error('Review the commit message and credit trailers.');
+    return false;
+  }
+  const name=git('config','--local','user.name').toString().trim();
+  const email=git('config','--local','user.email').toString().trim();
+  if(name+' <'+email+'>'!==maintainer || git('status','--porcelain').length) {
+    console.error('Review release identity and working tree.');
+    return false;
+  }
+  const head=git('rev-parse','HEAD').toString().trim();
+  return checkCommits({base:zero,head,release:true},deny);
 }
 if(process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url) {
-  try { process.exitCode=check(); }
+  try { process.exitCode=check()?0:1; }
   catch { console.error('Publication check could not finish. Review the Git index and local configuration.'); process.exitCode=1; }
 }

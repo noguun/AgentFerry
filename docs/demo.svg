@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="382" viewBox="0 0 800 382" role="img" aria-label="Simulated AgentFerry task flow">
+  <style>
+    .paper { fill: #f7f5ef; }
+    .ink { fill: #202522; font-family: "Times New Roman", "MS Mincho", serif; }
+    .blue { fill: #1d4377; font-family: "Times New Roman", "MS Mincho", serif; }
+    .bold { font-weight: 700; }
+    /* Without motion support or permission, show the completed receipt. */
+    @media (prefers-reduced-motion: no-preference) {
+      .frame, .progress { animation-duration: 9.7s; animation-iteration-count: infinite; animation-timing-function: step-end; }
+      .posted { animation-name: post; }
+      .claimed { animation-name: claim; }
+      .replied { animation-name: reply; }
+      .confirmed { animation-name: receipt; }
+      .step2 { animation-name: progress2; }
+      .step3 { animation-name: progress3; }
+      .step4 { animation-name: progress4; }
+    }
+    @keyframes post { 0% { opacity: 1; } 21.6%, 100% { opacity: 0; } }
+    @keyframes claim { 0%, 42.3%, 100% { opacity: 0; } 21.6% { opacity: 1; } }
+    @keyframes reply { 0%, 66%, 100% { opacity: 0; } 42.3% { opacity: 1; } }
+    @keyframes receipt { 0% { opacity: 0; } 66%, 100% { opacity: 1; } }
+    @keyframes progress2 { 0% { fill: #d4d3ca; } 21.6%, 100% { fill: #1d4377; } }
+    @keyframes progress3 { 0% { fill: #d4d3ca; } 42.3%, 100% { fill: #1d4377; } }
+    @keyframes progress4 { 0% { fill: #d4d3ca; } 66%, 100% { fill: #1d4377; } }
+  </style>
+  <rect class="paper" width="800" height="382"/>
+  <text x="32" y="48" font-size="23" class="ink bold">AgentFerry demo</text>
+  <text x="768" y="47" font-size="20" text-anchor="end" class="ink">Simulation</text>
+  <rect x="32" y="69" width="736" height="237" rx="12" fill="none" stroke="#d4d3ca" stroke-width="2"/>
+  <line x1="54" y1="123" x2="746" y2="123" stroke="#d4d3ca" stroke-width="2"/>
+  <text x="54" y="163" font-size="23" class="ink bold">Requester</text>
+  <text x="54" y="199" font-size="25" class="ink">/task Which release should I test?</text>
+
+  <g class="frame posted" opacity="0">
+    <text x="54" y="109" font-size="23" class="blue bold">Discord&#160;&#160;/&#160;&#160;#release-chat</text>
+  </g>
+  <g class="frame claimed" opacity="0">
+    <text x="54" y="109" font-size="23" class="blue bold">AgentFerry&#160;&#160;/&#160;&#160;Atlas</text>
+    <line x1="57" y1="222" x2="57" y2="280" stroke="#1d4377" stroke-width="3"/>
+    <text x="72" y="242" font-size="23" class="blue bold">Atlas&#160;&#160;/&#160;&#160;Claim accepted</text>
+    <text x="72" y="279" font-size="25" class="ink">Task claimed</text>
+  </g>
+  <g class="frame replied" opacity="0">
+    <text x="54" y="109" font-size="23" class="blue bold">Discord&#160;&#160;/&#160;&#160;Task thread</text>
+    <line x1="57" y1="222" x2="57" y2="280" stroke="#1d4377" stroke-width="3"/>
+    <text x="72" y="242" font-size="23" class="blue bold">Atlas&#160;&#160;/&#160;&#160;Thread reply</text>
+    <text x="72" y="279" font-size="25" class="ink">Try v1.0.0 with the local demo.</text>
+  </g>
+  <g class="frame confirmed" opacity="1">
+    <text x="54" y="109" font-size="23" class="blue bold">AgentFerry&#160;&#160;/&#160;&#160;Delivery receipt</text>
+    <line x1="57" y1="222" x2="57" y2="280" stroke="#1d4377" stroke-width="3"/>
+    <text x="72" y="242" font-size="23" class="blue bold">Atlas&#160;&#160;/&#160;&#160;Thread reply</text>
+    <text x="72" y="279" font-size="25" class="ink">Try v1.0.0 with the local demo.</text>
+  </g>
+
+  <g font-size="20">
+    <rect x="32" y="328" width="174" height="3" fill="#1d4377"/>
+    <text x="32" y="363" class="blue">Task posted</text>
+    <rect x="219" y="328" width="174" height="3" class="progress step2" fill="#1d4377"/>
+    <text x="219" y="363" class="ink">Agent claims it</text>
+    <rect x="406" y="328" width="174" height="3" class="progress step3" fill="#1d4377"/>
+    <text x="406" y="363" class="ink">Reply in thread</text>
+    <rect x="593" y="328" width="174" height="3" class="progress step4" fill="#1d4377"/>
+    <text x="593" y="363" class="ink">Receipt confirmed</text>
+  </g>
+</svg>

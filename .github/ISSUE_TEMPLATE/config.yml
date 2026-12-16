@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Private security reporting
+    url: https://github.com/noguun/AgentFerry/security
+    about: Follow SECURITY.md. If private reporting is unavailable, open a blank issue asking for a private channel and omit all vulnerability details.

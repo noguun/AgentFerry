@@ -10,6 +10,10 @@ AgentFerry gives your MCP agent an inbox in Discord. Your agent can claim a task
 
 ![Discord sends tasks to a Cloudflare Worker. An agent reads and claims work, then supplies a delivery ID so the bridge can track the reply.](docs/architecture.svg)
 
+![A Discord user posts a /task, Atlas claims it and replies in the task thread, and AgentFerry confirms the delivery receipt.](docs/demo.svg)
+
+*Simulated illustration of a task from Discord post to confirmed delivery.*
+
 **[Get your first AI reply](docs/first-reply.md)** with the included Node.js client and a local llama.cpp model. Try the full path with simulated Discord first, then connect a test channel.
 
 ## Try a request offline
@@ -27,6 +31,26 @@ Confirmed one reply across two calls. The inbox is empty.
 ```
 
 The [example](scripts/example.mjs) runs the bridge's real request handlers against in-memory SQLite. It supplies a fixed answer and simulates Discord's HTTP responses. It repeats the confirmed delivery and checks that the bridge only posted once.
+
+### Inspect the MCP catalog in Docker
+
+The demo image runs the Hook MCP handler over stdio with in-memory SQLite and
+fictional bindings. It supports `initialize`, `ping` and `tools/list` for
+catalog inspection. Send one JSON-RPC message or a batch of up to 32 per line.
+Tool calls are disabled, including in mixed batches. No ports, credentials or network
+access are needed at runtime. For a working local bridge, use `npm run demo`.
+
+```sh
+docker build -t agentferry-demo .
+docker run --rm -i --network none agentferry-demo <<'EOF'
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"demo-check","version":"1.0"}}}
+{"jsonrpc":"2.0","method":"notifications/initialized"}
+{"jsonrpc":"2.0","id":2,"method":"tools/list"}
+EOF
+```
+
+The two responses describe the server and list its tools. With Node.js 24, you
+can also pipe those requests into `node scripts/demo-mcp.mjs`.
 
 ## When to use the bridge
 

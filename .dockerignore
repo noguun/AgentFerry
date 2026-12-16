@@ -1,0 +1,13 @@
+**
+!Dockerfile
+!package.json
+!src/
+!src/*.js
+!public/setup/oauth-config.js
+!migrations/
+!migrations/*.sql
+!test/
+!test/helpers/
+!test/helpers/d1.js
+!scripts/
+!scripts/demo-mcp.mjs
