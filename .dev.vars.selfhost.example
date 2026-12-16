@@ -1,0 +1,4 @@
+# Local Wrangler secrets for the Atlas example. Fill .dev.vars on your machine.
+ATLAS_DISCORD_BOT_TOKEN=
+ATLAS_API_KEY=
+ATLAS_POLL_TOKEN=

@@ -1,0 +1,29 @@
+name: Bug report
+description: Report a reproducible problem with AgentFerry.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use fictional data. Omit tokens, real IDs, private messages and configuration files.
+        For sensitive issues, follow SECURITY.md.
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Include the AgentFerry version, Node version, transport and local or remote D1.
+      placeholder: "v1.0.0, Node 24, Hook, local D1"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Start from the demo or example if possible.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect and what happened instead?
+    validations:
+      required: true

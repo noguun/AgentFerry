@@ -1,0 +1,39 @@
+{
+  "name": "atlas-bridge",
+  "main": "src/shared.js",
+  "assets": { "directory": "./public" },
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {
+    "SHARED_ORIGIN": "https://atlas-bridge.example.invalid",
+    "BRIDGE_CONTROL_AGENT": "atlas",
+    "BRIDGE_ROOM_AGENT": "atlas",
+    "BRIDGE_SHARED_DB": "ATLAS_DB",
+    "AGENTS": {
+      "atlas": {
+        "TRANSPORT": "hook",
+        "MCP_AUTH": "bearer",
+        "PATH": "",
+        "DISCORD_CHANNEL_MODE": "guild",
+        "DISCORD_APPLICATION_ID": "111111111111111111",
+        "DISCORD_PUBLIC_KEY": "0000000000000000000000000000000000000000000000000000000000000000",
+        "DISCORD_USER_ID": "222222222222222222",
+        "DISCORD_GUILD_ID": "333333333333333333"
+      }
+    }
+  },
+  "d1_databases": [
+    {
+      "binding": "ATLAS_DB",
+      "database_name": "atlas-bridge",
+      "database_id": "00000000-0000-4000-8000-000000000001",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "* * * * *"
+    ]
+  }
+}

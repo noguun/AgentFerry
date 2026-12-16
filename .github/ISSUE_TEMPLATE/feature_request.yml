@@ -1,0 +1,20 @@
+name: Feature request
+description: Suggest a change to AgentFerry or setup process.
+body:
+  - type: markdown
+    attributes:
+      value: Use fictional data. Omit tokens, real IDs and private messages.
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to do?
+      description: Describe the current workflow and where you get stuck.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: How should it work?
+      description: A sample command and the result you would like to see can help.
+    validations:
+      required: true

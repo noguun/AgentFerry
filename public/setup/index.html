@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title data-ja="セルフホスト設定 · AgentFerry">Self-hosting setup · AgentFerry</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./setup.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <span class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span>AgentFerry</span>
+      <select id="ui-language" aria-label="Language / 言語"><option value="en">English</option><option value="ja">日本語</option></select>
+      <a class="file-nav"  href="#output"><span data-ja="設定ファイル">Configuration</span> <span aria-hidden="true">↓</span></a>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="intro">
+      <h1><span class="heading-start" data-ja="セルフホスト">Self-hosting </span><span data-ja="設定">setup</span></h1>
+      <p data-ja="新しい設定を作成するか、この画面で保存したファイルを読み込んで編集できます。">Create a configuration or edit a file you saved here. </p>
+      <div class="import-row">
+        <button type="button" id="open-config" class="secondary" data-ja="設定を読み込む">Open configuration</button>
+        <input id="import-config" type="file" accept=".jsonc,.json" hidden>
+        <small id="import-status" role="status" data-ja="wrangler.selfhost.jsonc をブラウザー内で開きます。">Open wrangler.selfhost.jsonc in this browser.</small>
+      </div>
+    </div>
+    <div class="layout">
+      <form id="setup-form" novalidate>
+        <section class="panel" aria-labelledby="deployment-heading">
+          <div class="section-heading"><span class="section-icon" aria-hidden="true"></span><h2 id="deployment-heading" data-ja="配備先">Deployment</h2></div>
+          <div class="fields">
+            <div class="field">
+              <label for="worker-name" data-ja="Worker 名">Worker name</label>
+              <input id="worker-name" name="workerName" autocomplete="off" spellcheck="false" placeholder="atlas-bridge" required>
+              <small data-ja="Cloudflare Workers で使用する名前">Choose a name for Cloudflare Workers.</small><span class="field-error"></span>
+            </div>
+            <div class="field">
+              <label for="origin" data-ja="公開オリジン">Public origin</label>
+              <input id="origin" name="origin" type="url" autocomplete="off" spellcheck="false" placeholder="https://atlas.example.org" required>
+              <small data-ja="Worker の公開 URL（HTTPS）">Use the public HTTPS origin of your Worker.</small><span class="field-error"></span>
+            </div>
+            <div class="field">
+              <label for="owner-id" data-ja="所有者の Discord ID">Owner Discord ID</label>
+              <input id="owner-id" name="ownerId" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="222222222222222222" required>
+              <small data-ja="開発者モードでユーザー ID をコピー">Enable Developer Mode and copy your user ID.</small><span class="field-error"></span>
+            </div>
+            <div class="field">
+              <label for="guild-id" data-ja="Discord サーバー ID">Discord server ID</label>
+              <input id="guild-id" name="guildId" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="333333333333333333" required>
+              <small data-ja="サーバーのメニューから ID をコピー">Copy the ID from the server menu.</small><span class="field-error"></span>
+            </div>
+            <div class="field wide">
+              <label for="bridge-language" data-ja="通知の言語">Notification language</label>
+              <select id="bridge-language" name="language"><option value="en">English</option><option value="ja">日本語</option></select>
+              <small data-ja="Discord の言語情報がない場合に使います。画面の言語は上部で変更できます。">Used when Discord supplies no locale. Change the interface language at the top.</small><span class="field-error"></span>
+            </div>
+          </div>
+        </section>
+        <section class="panel bots"  aria-labelledby="bots-heading">
+          <div class="section-heading"><span class="section-icon bot-icon" aria-hidden="true"></span><h2 id="bots-heading" data-ja="Bot の設定">Bots</h2></div>
+          <p class="section-description" data-ja="各 Bot に専用の Discord アプリと D1 を割り当てます。先頭の Bot はルートパスを使います。">Assign a separate Discord application and D1 database to each bot. The first bot uses the root path.</p>
+          <p id="plan-note" class="notice" role="status"></p>
+          <p id="root-change" class="notice warning" role="status" hidden></p>
+          <div id="agents"></div>
+          <button type="button" class="add" id="add-agent"><span><span aria-hidden="true">＋</span> <span data-ja="Botを追加">Add bot</span></span></button>
+        </section>
+      </form>
+      <aside id="output" class="output" aria-labelledby="output-heading">
+        <div class="output-heading"><h2 id="output-heading" data-ja="設定ファイル">Configuration</h2><span id="preview-state" data-ja="記入例">Example</span></div>
+        <div class="switcher" hidden>
+          <button type="button" id="show-json" aria-pressed="true">JSON</button>
+          <button type="button" id="show-connections" aria-pressed="false" data-ja="接続先・環境変数">Connections and secrets</button>
+        </div>
+        <div class="editor">
+          <div class="editor-bar"><span class="file-icon" aria-hidden="true">{ }</span><span>wrangler.selfhost.jsonc</span></div>
+          <pre tabindex="0" aria-label="Configuration preview"><code id="preview"></code></pre>
+        </div>
+        <div id="connections" hidden>
+          <div id="routes"></div>
+          <button type="button" id="env-template" class="secondary" data-ja="環境変数のひな形を保存">Download secrets template</button>
+          <p class="privacy" data-ja="bridge-secrets.example を .dev.vars に改名してから、各キーの値を記入してください。">Rename bridge-secrets.example to .dev.vars and fill in the values locally.</p>
+        </div>
+        <div class="output-actions">
+          <p id="feedback" role="status" data-ja="必須項目を入力すると、記入例が実際の設定に切り替わります。">Fill in all required fields to replace the example with your configuration.</p>
+          <button id="download" type="submit" form="setup-form"><span class="download-icon" aria-hidden="true">↓</span><span class="download-label" data-ja="設定ファイルをダウンロード">Download configuration</span></button>
+          <p class="privacy" data-ja="ブラウザー内で生成します。Bot トークンなどの秘密情報は入力不要です。">Everything is generated in your browser. Keep bot tokens and other secrets out of the form.</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <div id="download-toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <noscript>Enable JavaScript to generate the configuration. 設定ファイルの生成には JavaScript を有効にしてください。</noscript>
+</body>
+</html>
